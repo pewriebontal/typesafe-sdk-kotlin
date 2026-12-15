@@ -68,9 +68,12 @@ object BatchClassification {
             val defect = result.nouls.getValue("defect").noul >= 0.5
             println("${sentiment.padEnd(8)} defect=${if (defect) "yes" else "no "}  $review")
         }
-        val inputTokens = results.sumOf { (_, result) -> result.usage.inputTokens }
-        println(
-            "Classified ${results.size} reviews in ${elapsed.inWholeMilliseconds} ms using $inputTokens input tokens",
-        )
+        val counts = results.mapNotNull { (_, result) -> result.usage.inputTokensOrNull }
+        val usage = if (counts.size == results.size) {
+            "${counts.sum()} input tokens"
+        } else {
+            "input token total unavailable (${counts.size} of ${results.size} counts reported)"
+        }
+        println("Classified ${results.size} reviews in ${elapsed.inWholeMilliseconds} ms, $usage")
     }
 }

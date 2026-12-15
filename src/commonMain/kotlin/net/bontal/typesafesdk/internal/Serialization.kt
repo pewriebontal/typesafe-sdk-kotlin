@@ -193,10 +193,11 @@ internal fun JsonElement.toSystemOneResult(
 
 private fun JsonElement.toTokenUsage(path: String): TokenUsage {
     val usage = obj(path)
-    return TokenUsage.builder()
-        .inputTokens(usage.field(path, "input_tokens").integer(child(path, "input_tokens")))
-        .outputTokens(usage.field(path, "output_tokens").integer(child(path, "output_tokens")))
-        .build()
+    fun count(key: String): Long? = usage[key]?.takeUnless { it is JsonNull }?.integer(child(path, key))
+    val builder = TokenUsage.builder()
+    count("input_tokens")?.let(builder::inputTokens) ?: builder.noInputTokens()
+    count("output_tokens")?.let(builder::outputTokens) ?: builder.noOutputTokens()
+    return builder.build()
 }
 
 private fun JsonElement.toAnswer(path: String, type: String): Answer? {

@@ -493,11 +493,13 @@ public final class net/bontal/typesafesdk/SystemOneResult$Companion {
 
 public final class net/bontal/typesafesdk/TokenUsage {
 	public static final field Companion Lnet/bontal/typesafesdk/TokenUsage$Companion;
-	public synthetic fun <init> (JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/lang/Long;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public static final fun builder ()Lnet/bontal/typesafesdk/TokenUsage$Builder;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getInputTokens ()J
+	public final fun getInputTokensOrNull ()Ljava/lang/Long;
 	public final fun getOutputTokens ()J
+	public final fun getOutputTokensOrNull ()Ljava/lang/Long;
 	public fun hashCode ()I
 	public final fun toBuilder ()Lnet/bontal/typesafesdk/TokenUsage$Builder;
 	public fun toString ()Ljava/lang/String;
@@ -506,6 +508,8 @@ public final class net/bontal/typesafesdk/TokenUsage {
 public final class net/bontal/typesafesdk/TokenUsage$Builder {
 	public final fun build ()Lnet/bontal/typesafesdk/TokenUsage;
 	public final fun inputTokens (J)Lnet/bontal/typesafesdk/TokenUsage$Builder;
+	public final fun noInputTokens ()Lnet/bontal/typesafesdk/TokenUsage$Builder;
+	public final fun noOutputTokens ()Lnet/bontal/typesafesdk/TokenUsage$Builder;
 	public final fun outputTokens (J)Lnet/bontal/typesafesdk/TokenUsage$Builder;
 }
 

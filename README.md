@@ -173,6 +173,18 @@ raw.body
 
 Header lookups are case-insensitive.
 
+### Token counts
+
+Use `result.usage.inputTokensOrNull` and `result.usage.outputTokensOrNull` to distinguish
+a reported zero from a missing count. If a provider omits a count or sends `null`,
+the corresponding `inputTokens` or `outputTokens` getter throws `IllegalStateException`.
+
+When building `TokenUsage` yourself, set each count or call `noInputTokens()` or
+`noOutputTokens()` for the missing count. An incomplete builder fails at `build()`.
+
+If the entire `usage` object is missing or a count is malformed, the client throws
+`ApiResponseValidationException`.
+
 ### OpenRouter and other gateways
 
 Any service that implements the [TypeSafe OpenAPI specification](https://api.typesafe.ai/openapi.json)

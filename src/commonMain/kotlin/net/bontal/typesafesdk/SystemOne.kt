@@ -163,33 +163,59 @@ public class SystemOneResult private constructor(
     }
 }
 
-public class TokenUsage private constructor(public val inputTokens: Long, public val outputTokens: Long) {
+public class TokenUsage private constructor(public val inputTokensOrNull: Long?, public val outputTokensOrNull: Long?) {
+    public val inputTokens: Long
+        get() = checkNotNull(inputTokensOrNull) { "Input token count was not reported. Use inputTokensOrNull." }
+
+    public val outputTokens: Long
+        get() = checkNotNull(outputTokensOrNull) { "Output token count was not reported. Use outputTokensOrNull." }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is TokenUsage) return false
-        return inputTokens == other.inputTokens && outputTokens == other.outputTokens
+        return inputTokensOrNull == other.inputTokensOrNull && outputTokensOrNull == other.outputTokensOrNull
     }
 
-    override fun hashCode(): Int = 31 * inputTokens.hashCode() + outputTokens.hashCode()
+    override fun hashCode(): Int = 31 * inputTokensOrNull.hashCode() + outputTokensOrNull.hashCode()
 
-    override fun toString(): String = "TokenUsage(inputTokens=$inputTokens, outputTokens=$outputTokens)"
+    override fun toString(): String = "TokenUsage(inputTokens=$inputTokensOrNull, outputTokens=$outputTokensOrNull)"
 
-    public fun toBuilder(): Builder = Builder()
-        .inputTokens(inputTokens)
-        .outputTokens(outputTokens)
+    public fun toBuilder(): Builder = Builder().apply {
+        inputTokensOrNull?.let { inputTokens(it) } ?: noInputTokens()
+        outputTokensOrNull?.let { outputTokens(it) } ?: noOutputTokens()
+    }
 
     public class Builder internal constructor() {
         private var inputTokens: Long? = null
         private var outputTokens: Long? = null
+        private var inputSet = false
+        private var outputSet = false
 
-        public fun inputTokens(inputTokens: Long): Builder = apply { this.inputTokens = inputTokens }
+        public fun inputTokens(inputTokens: Long): Builder = apply {
+            this.inputTokens = inputTokens
+            inputSet = true
+        }
 
-        public fun outputTokens(outputTokens: Long): Builder = apply { this.outputTokens = outputTokens }
+        public fun outputTokens(outputTokens: Long): Builder = apply {
+            this.outputTokens = outputTokens
+            outputSet = true
+        }
 
-        public fun build(): TokenUsage = TokenUsage(
-            inputTokens = checkNotNull(inputTokens) { "inputTokens is required" },
-            outputTokens = checkNotNull(outputTokens) { "outputTokens is required" },
-        )
+        public fun noInputTokens(): Builder = apply {
+            inputTokens = null
+            inputSet = true
+        }
+
+        public fun noOutputTokens(): Builder = apply {
+            outputTokens = null
+            outputSet = true
+        }
+
+        public fun build(): TokenUsage {
+            check(inputSet) { "Call inputTokens or noInputTokens" }
+            check(outputSet) { "Call outputTokens or noOutputTokens" }
+            return TokenUsage(inputTokens, outputTokens)
+        }
     }
 
     public companion object {
