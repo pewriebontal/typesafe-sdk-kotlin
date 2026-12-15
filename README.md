@@ -189,6 +189,29 @@ the values as received, even when edges coincide or cross. To get pixels, multip
 
 Add cases for `BoxQuestion` and `BoxAnswer` to exhaustive Kotlin `when` expressions
 over `Question` and `Answer`.
+### Multipart images
+
+At the default endpoint, `Image` values are uploaded as multipart files. The SDK sends
+the request JSON first and each file once, straight from its bytes. At other base URLs
+they stay inline as base64 JSON, which every implementation of the API accepts.
+
+Raw image assets are sent in the JSON body as you supplied them. To choose the format
+yourself, set the transport:
+
+```kotlin
+val options = RequestOptions {
+    images(true)
+    imageTransport(ImageTransport.MULTIPART)
+}
+```
+
+With `ImageTransport.MULTIPART` the SDK also decodes raw assets that have `format` and
+`data_base64`, and sets the part names and boundary. `ImageTransport.JSON` always keeps
+images inline. These options also work with text requests and `models()`.
+
+At the default endpoint each file can be up to 16 MiB, and the
+[32 MiB limit](https://docs.typesafe.ai/images) includes the JSON and multipart framing.
+The SDK leaves size limits at other base URLs to that service.
 
 ### Blocking, coroutine, and future clients
 

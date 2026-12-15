@@ -78,7 +78,11 @@ private fun JsonElement.questionContent(): JsonElement {
     }
 }
 
-internal fun SystemOneRequest.toJson(defaultModel: String, maxBytes: Long? = null): JsonObject = buildJsonObject {
+internal fun SystemOneRequest.toJson(
+    defaultModel: String,
+    maxBytes: Long? = null,
+    inlineImages: Boolean = true,
+): JsonObject = buildJsonObject {
     put("state", state.toJson())
     put("model", model ?: defaultModel)
     put("questions", buildJsonObject {
@@ -96,7 +100,7 @@ internal fun SystemOneRequest.toJson(defaultModel: String, maxBytes: Long? = nul
     require(unusedImageReferences(body.getValue("state"), body["questions"], images.keys).isEmpty()) {
         "Every image must be referenced in state, instructions, or criteria"
     }
-    JsonObject(body + ("assets" to images.toAssets(maxBytes)))
+    if (inlineImages) JsonObject(body + ("assets" to images.toAssets(maxBytes))) else body
 }
 
 internal fun Question.toJson(): JsonObject = when (this) {

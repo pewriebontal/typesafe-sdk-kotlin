@@ -102,7 +102,8 @@ class ImageAssetsTest {
             logger { _, message -> messages += message }
         }.use { client ->
             assertFailsWith<IllegalArgumentException> { client.systemOne(request) }
-            val result = client.systemOne(request, RequestOptions { images(true) })
+            val inline = RequestOptions { images(true).imageTransport(ImageTransport.JSON) }
+            val result = client.systemOne(request, inline)
             assertEquals(0.81, result.nouls.getValue("match").noul)
         }
         val sent = engine.requestHistory.single()
