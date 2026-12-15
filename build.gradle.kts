@@ -38,6 +38,9 @@ kotlin {
         namespace = "net.bontal.typesafesdk"
         compileSdk = 37
         minSdk = 21
+        optimization {
+            consumerKeepRules.file("consumer-rules.pro")
+        }
         withHostTest {
             isReturnDefaultValues = true
         }
@@ -63,6 +66,8 @@ kotlin {
 
     jvmToolchain(21)
 
+    applyDefaultHierarchyTemplate()
+
     sourceSets {
         commonMain {
             kotlin.srcDir(generateVersionKt.map { it.outputDir.get() })
@@ -78,8 +83,24 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
         }
+        val jvmAndAndroidMain = create("jvmAndAndroidMain") {
+            dependsOn(commonMain.get())
+        }
+        jvmMain {
+            dependsOn(jvmAndAndroidMain)
+            dependencies {
+                compileOnly(libs.zstd.jni)
+            }
+        }
+        androidMain {
+            dependsOn(jvmAndAndroidMain)
+            dependencies {
+                compileOnly(libs.zstd.jni)
+            }
+        }
         jvmTest.dependencies {
             implementation(libs.ktor.client.java)
+            implementation(libs.zstd.jni)
         }
     }
 }

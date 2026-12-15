@@ -409,6 +409,16 @@ public final class net/bontal/typesafesdk/RawQuestion : net/bontal/typesafesdk/Q
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class net/bontal/typesafesdk/RequestCompression : java/lang/Enum {
+	public static final field AUTO Lnet/bontal/typesafesdk/RequestCompression;
+	public static final field GZIP Lnet/bontal/typesafesdk/RequestCompression;
+	public static final field NONE Lnet/bontal/typesafesdk/RequestCompression;
+	public static final field ZSTD Lnet/bontal/typesafesdk/RequestCompression;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnet/bontal/typesafesdk/RequestCompression;
+	public static fun values ()[Lnet/bontal/typesafesdk/RequestCompression;
+}
+
 public final class net/bontal/typesafesdk/RequestOptions {
 	public static final field Companion Lnet/bontal/typesafesdk/RequestOptions$Companion;
 	public static final field NONE Lnet/bontal/typesafesdk/RequestOptions;
@@ -672,6 +682,7 @@ public final class net/bontal/typesafesdk/TypeSafeClient$Builder {
 	public final fun apiKey (Ljava/lang/String;)Lnet/bontal/typesafesdk/TypeSafeClient$Builder;
 	public final fun baseUrl (Ljava/lang/String;)Lnet/bontal/typesafesdk/TypeSafeClient$Builder;
 	public final fun build ()Lnet/bontal/typesafesdk/TypeSafeClient;
+	public final fun compression (Lnet/bontal/typesafesdk/RequestCompression;)Lnet/bontal/typesafesdk/TypeSafeClient$Builder;
 	public final fun defaultModel (Ljava/lang/String;)Lnet/bontal/typesafesdk/TypeSafeClient$Builder;
 	public final fun engine (Lio/ktor/client/engine/HttpClientEngine;)Lnet/bontal/typesafesdk/TypeSafeClient$Builder;
 	public final fun headers (Ljava/util/Map;)Lnet/bontal/typesafesdk/TypeSafeClient$Builder;
@@ -754,10 +765,11 @@ public final class net/bontal/typesafesdk/TypeSafeConfig {
 	public static final field DEFAULT_TIMEOUT_MILLIS J
 	public static final field LOG_LEVEL_ENV Ljava/lang/String;
 	public static final field LOG_LEVEL_PROPERTY Ljava/lang/String;
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLnet/bontal/typesafesdk/RetryStrategy;Ljava/util/Map;Lio/ktor/client/engine/HttpClientEngine;Lnet/bontal/typesafesdk/HttpClientConfigurer;Lnet/bontal/typesafesdk/LogLevel;Lnet/bontal/typesafesdk/TypeSafeLogger;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLnet/bontal/typesafesdk/RetryStrategy;Ljava/util/Map;Lio/ktor/client/engine/HttpClientEngine;Lnet/bontal/typesafesdk/HttpClientConfigurer;Lnet/bontal/typesafesdk/LogLevel;Lnet/bontal/typesafesdk/TypeSafeLogger;Lnet/bontal/typesafesdk/RequestCompression;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public static final fun builder ()Lnet/bontal/typesafesdk/TypeSafeConfig$Builder;
 	public final fun getApiKey ()Ljava/lang/String;
 	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getCompression ()Lnet/bontal/typesafesdk/RequestCompression;
 	public final fun getDefaultModel ()Ljava/lang/String;
 	public final fun getEngine ()Lio/ktor/client/engine/HttpClientEngine;
 	public final fun getHeaders ()Ljava/util/Map;
@@ -775,6 +787,7 @@ public final class net/bontal/typesafesdk/TypeSafeConfig$Builder {
 	public final fun apiKey (Ljava/lang/String;)Lnet/bontal/typesafesdk/TypeSafeConfig$Builder;
 	public final fun baseUrl (Ljava/lang/String;)Lnet/bontal/typesafesdk/TypeSafeConfig$Builder;
 	public final fun build ()Lnet/bontal/typesafesdk/TypeSafeConfig;
+	public final fun compression (Lnet/bontal/typesafesdk/RequestCompression;)Lnet/bontal/typesafesdk/TypeSafeConfig$Builder;
 	public final fun defaultModel (Ljava/lang/String;)Lnet/bontal/typesafesdk/TypeSafeConfig$Builder;
 	public final fun engine (Lio/ktor/client/engine/HttpClientEngine;)Lnet/bontal/typesafesdk/TypeSafeConfig$Builder;
 	public final fun headers (Ljava/util/Map;)Lnet/bontal/typesafesdk/TypeSafeConfig$Builder;

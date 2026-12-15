@@ -20,7 +20,12 @@ internal class Log(val config: TypeSafeConfig) {
 }
 
 internal fun logBody(body: String): String =
-    if ("\"data_base64\"" in body) "<image payload omitted>" else body
+    if ("\"data_base64\"" in body) "<image payload omitted>" else logPreview(body)
+
+private const val MAX_LOGGED_BODY = 4096
+
+internal fun logPreview(body: String): String =
+    if (body.length <= MAX_LOGGED_BODY) body else "${body.take(MAX_LOGGED_BODY)}… (${body.length} characters)"
 
 internal fun redactHeaders(headers: Iterable<Map.Entry<String, List<String>>>): String =
     headers.joinToString(prefix = "{", postfix = "}") { (name, values) ->

@@ -19,6 +19,13 @@ public fun interface HttpClientConfigurer {
     public fun configure(config: HttpClientConfig<*>)
 }
 
+public enum class RequestCompression {
+    AUTO,
+    NONE,
+    GZIP,
+    ZSTD,
+}
+
 public class TypeSafeConfig private constructor(
     public val apiKey: String,
     public val baseUrl: String,
@@ -30,6 +37,7 @@ public class TypeSafeConfig private constructor(
     public val httpClientConfig: HttpClientConfigurer?,
     public val logLevel: LogLevel,
     public val logger: TypeSafeLogger,
+    public val compression: RequestCompression,
 ) {
     init {
         require(defaultModel.isNotBlank()) { "defaultModel must not be blank" }
@@ -43,7 +51,7 @@ public class TypeSafeConfig private constructor(
 
     override fun toString(): String =
         "TypeSafeConfig(apiKey=***, baseUrl=$baseUrl, defaultModel=$defaultModel, timeout=$timeout, retry=$retry, " +
-            "headers=${headers.keys}, logLevel=$logLevel)"
+            "headers=${headers.keys}, logLevel=$logLevel, compression=$compression)"
 
     public fun toBuilder(): Builder = Builder()
         .apiKey(apiKey)
@@ -56,6 +64,7 @@ public class TypeSafeConfig private constructor(
         .httpClientConfig(httpClientConfig)
         .logLevel(logLevel)
         .logger(logger)
+        .compression(compression)
 
     public class Builder internal constructor() {
         private var apiKey: String? = null
@@ -68,6 +77,7 @@ public class TypeSafeConfig private constructor(
         private var httpClientConfig: HttpClientConfigurer? = null
         private var logLevel: LogLevel? = null
         private var logger: TypeSafeLogger? = null
+        private var compression: RequestCompression = RequestCompression.AUTO
 
         public fun apiKey(apiKey: String): Builder = apply { this.apiKey = apiKey }
 
@@ -97,6 +107,8 @@ public class TypeSafeConfig private constructor(
 
         public fun logger(logger: TypeSafeLogger): Builder = apply { this.logger = logger }
 
+        public fun compression(compression: RequestCompression): Builder = apply { this.compression = compression }
+
         public fun build(): TypeSafeConfig {
             val environmentLogLevel = readSetting(LOG_LEVEL_PROPERTY, LOG_LEVEL_ENV)?.let(::parseLogLevel)
             return TypeSafeConfig(
@@ -115,6 +127,7 @@ public class TypeSafeConfig private constructor(
                 httpClientConfig = httpClientConfig,
                 logLevel = logLevel ?: environmentLogLevel ?: LogLevel.WARN,
                 logger = logger ?: defaultLogger(),
+                compression = compression,
             )
         }
     }

@@ -143,6 +143,7 @@ class MultipartImagesTest {
             apiKey("test-key")
             engine(engine)
             baseUrl(TypeSafeConfig.DEFAULT_BASE_URL)
+            compression(RequestCompression.NONE)
         }.use { client ->
             val answer = client.systemOne(query, options)
             assertEquals(0.1, answer.nouls.getValue("present").noul)

@@ -14,7 +14,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
-import io.ktor.http.content.OutgoingContent
 import io.ktor.http.content.TextContent
 import io.ktor.http.takeFrom
 import io.ktor.util.toMap
@@ -113,11 +112,13 @@ internal class TypeSafeApi private constructor(
         if ("questions" !in request.additionalBodyProperties && request.questions.values.any { it is BoxQuestion }) {
             require(hasImages) { "Box questions require an image asset" }
         }
-        val payload = if (upload) {
+        val content = if (upload) {
             body.multipartImages(request.images, maxBytes)
         } else {
             body.toRequestBody(options.imageTransport, maxBytes)
         }
+        val preview = (content as? TextContent)?.let { logBody(it.text) } ?: "<multipart body omitted>"
+        val payload = config.encodeRequest(content, preview)
         return send(HttpMethod.Post, "/v1/systemone", payload, options, hasImages) { json, headers ->
             json.toSystemOneResult(headers[REQUEST_ID_HEADER]) { name, type ->
                 log.warn {
@@ -134,7 +135,7 @@ internal class TypeSafeApi private constructor(
     private suspend fun <T> send(
         method: HttpMethod,
         path: String,
-        payload: OutgoingContent?,
+        payload: EncodedBody?,
         options: RequestOptions,
         hasImages: Boolean = false,
         parse: (JsonElement, Headers) -> T,
@@ -191,16 +192,13 @@ internal class TypeSafeApi private constructor(
                 applyHeaders(call.options, retryCount)
                 if (call.hasImages) applyImageOptions(call.options)
                 if (call.payload != null) {
-                    setBody(call.payload)
+                    attributes.put(REQUEST_ENCODING, call.payload.encoding.orEmpty())
+                    setBody(call.payload.content)
                 }
                 log.debug {
                     val requestHeaders = redactHeaders(headers.entries())
-                    val body = when (val payload = call.payload) {
-                        null -> ""
-                        is TextContent -> logBody(payload.text)
-                        else -> "<multipart body omitted>"
-                    }
-                    "Request ${call.endpoint} headers=$requestHeaders body=$body"
+                    val encoding = call.payload?.encoding?.let { " encoding=$it" }.orEmpty()
+                    "Request ${call.endpoint} headers=$requestHeaders body=${call.payload?.preview.orEmpty()}$encoding"
                 }
             }
             Triple(response.status.value, Headers.of(response.headers.toMap()), response.bodyAsText())
@@ -301,7 +299,7 @@ internal class TypeSafeApi private constructor(
     private class Call(
         val method: HttpMethod,
         val url: String,
-        val payload: OutgoingContent?,
+        val payload: EncodedBody?,
         val options: RequestOptions,
         val hasImages: Boolean,
         val retry: RetryStrategy,

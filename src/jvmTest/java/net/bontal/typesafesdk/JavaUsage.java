@@ -13,6 +13,7 @@ public final class JavaUsage {
         return TypeSafeClient.builder()
                 .apiKey("test-key")
                 .timeoutMillis(10_000)
+                .compression(RequestCompression.NONE)
                 .retry(RetryStrategy.builder().maxRetries(0).build())
                 .logLevel(LogLevel.OFF)
                 .engine(engine)
