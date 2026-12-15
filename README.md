@@ -149,6 +149,15 @@ client.systemOne(
 ```
 
 `RequestOptions` override the timeout, retry policy, and headers for a single call.
+
+On Jev 1.13 and 1.14, use `RequestOptions { longContext(true) }` to raise
+[both context limits](https://docs.typesafe.ai/models) to 262k tokens for one System One
+request. In Java, use `RequestOptions.builder().longContext(true).build()`.
+
+Long context is off by default. `longContext(false)` removes the header set in
+`TypeSafeConfig` or Ktor defaults for that call. An explicit per-request header takes precedence.
+`models()` ignores the option.
+
 `withOptions` returns a client with a modified configuration:
 
 ```kotlin

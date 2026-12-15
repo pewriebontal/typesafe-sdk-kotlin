@@ -293,10 +293,11 @@ public final class net/bontal/typesafesdk/RawQuestion : net/bontal/typesafesdk/Q
 public final class net/bontal/typesafesdk/RequestOptions {
 	public static final field Companion Lnet/bontal/typesafesdk/RequestOptions$Companion;
 	public static final field NONE Lnet/bontal/typesafesdk/RequestOptions;
-	public synthetic fun <init> (Lkotlin/time/Duration;Lnet/bontal/typesafesdk/RetryStrategy;Ljava/util/Map;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lkotlin/time/Duration;Lnet/bontal/typesafesdk/RetryStrategy;Ljava/util/Map;Ljava/lang/Boolean;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public static final fun builder ()Lnet/bontal/typesafesdk/RequestOptions$Builder;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getLongContext ()Ljava/lang/Boolean;
 	public final fun getRetry ()Lnet/bontal/typesafesdk/RetryStrategy;
 	public final fun getTimeout-FghU774 ()Lkotlin/time/Duration;
 	public final fun getTimeoutMillis ()Ljava/lang/Long;
@@ -308,6 +309,7 @@ public final class net/bontal/typesafesdk/RequestOptions {
 public final class net/bontal/typesafesdk/RequestOptions$Builder {
 	public final fun build ()Lnet/bontal/typesafesdk/RequestOptions;
 	public final fun headers (Ljava/util/Map;)Lnet/bontal/typesafesdk/RequestOptions$Builder;
+	public final fun longContext (Z)Lnet/bontal/typesafesdk/RequestOptions$Builder;
 	public final fun putHeader (Ljava/lang/String;Ljava/lang/String;)Lnet/bontal/typesafesdk/RequestOptions$Builder;
 	public final fun retry (Lnet/bontal/typesafesdk/RetryStrategy;)Lnet/bontal/typesafesdk/RequestOptions$Builder;
 	public final fun timeout-BwNAW2A (Lkotlin/time/Duration;)Lnet/bontal/typesafesdk/RequestOptions$Builder;

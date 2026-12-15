@@ -253,6 +253,9 @@ internal class TypeSafeApi private constructor(
 
     private fun HttpRequestBuilder.applyHeaders(options: RequestOptions, retryCount: Int) {
         for ((name, value) in config.headers) headers[name] = value
+        if (method == HttpMethod.Post && options.headers.keys.none { it.equals(LONG_CONTEXT_HEADER, true) }) {
+            options.longContext?.let { attributes.put(LONG_CONTEXT, it) }
+        }
         for ((name, value) in options.headers) headers[name] = value
         fun default(name: String, value: String) {
             if (!headers.contains(name)) headers[name] = value
