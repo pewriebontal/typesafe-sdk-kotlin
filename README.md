@@ -312,6 +312,7 @@ Differences to be aware of when using OpenRouter:
 | `baseUrl` | `typesafe.baseUrl` | `TYPESAFE_BASE_URL` | `https://api.typesafe.ai` |
 | `defaultModel` | `typesafe.defaultModel` | `TYPESAFE_DEFAULT_MODEL` | `jev-latest` |
 | `logLevel` | `typesafe.logLevel` | `TYPESAFE_LOG_LEVEL` | `WARN` |
+| `compression` | | | `RequestCompression.AUTO` |
 | `timeout` | | | 10 seconds per attempt |
 | `retry` | | | `RetryStrategy.DEFAULT` |
 | `headers` | | | None |
@@ -324,6 +325,34 @@ builds a client from system properties and environment variables alone.
 Android apps cannot read environment variables, so they must set `apiKey` on the builder. API keys
 are trimmed, and keys that contain whitespace, control characters, or non-ASCII characters are
 rejected before any request is sent.
+
+### Request compression
+
+For System One requests of 1,024 bytes or more, `AUTO` uses Zstandard at the default
+TypeSafe endpoint. It skips compression for custom base URLs or when zstd-jni
+cannot load. The client sends smaller requests and `models()` calls uncompressed.
+It compresses each request once and reuses the same bytes for retries.
+The default retry policy does not replay a request on HTTP 400 or 415.
+For a mock engine that expects plain JSON, use `RequestCompression.NONE`.
+
+Zstandard is optional. Include `com.github.luben:zstd-jni:1.6.0-2` on the JVM or
+`com.github.luben:zstd-jni:1.6.0-2@aar` on Android to enable it. Gzip uses the platform
+library. Java callers can use `TypeSafeClient.builder().compression(RequestCompression.GZIP)`.
+
+Use `compression(RequestCompression.NONE)` to turn compression off. To send one request
+with gzip, use a client copy.
+
+```kotlin
+client.withOptions { it.compression(RequestCompression.GZIP) }.use { gzip ->
+    gzip.systemOne(request)
+}
+```
+
+The same size threshold applies to `GZIP` and `ZSTD`. The SDK sets `Content-Encoding` from the actual body.
+If you select `ZSTD` and the native library cannot load, the call fails before upload.
+TypeSafe limits the body to 32 MiB before and after compression. The SDK checks this
+for the default endpoint and leaves other base URLs to their own limit. DEBUG logs
+show the first 4,096 characters of the uncompressed request and of the response.
 
 ### Retries
 

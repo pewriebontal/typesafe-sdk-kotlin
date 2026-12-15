@@ -39,6 +39,8 @@ public interface TypeSafeClient : AutoCloseable {
 
         public fun retry(retry: RetryStrategy): Builder = apply { config.retry(retry) }
 
+        public fun compression(compression: RequestCompression): Builder = apply { config.compression(compression) }
+
         public fun headers(headers: Map<String, String>): Builder = apply { config.headers(headers) }
 
         public fun putHeader(name: String, value: String): Builder = apply { config.putHeader(name, value) }
