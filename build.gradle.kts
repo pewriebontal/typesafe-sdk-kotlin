@@ -70,6 +70,7 @@ kotlin {
                 api(libs.ktor.client.core)
                 api(libs.kotlinx.serialization.json)
                 api(libs.kotlinx.coroutines.core)
+                implementation(libs.kotlinx.io.core)
             }
         }
         commonTest.dependencies {

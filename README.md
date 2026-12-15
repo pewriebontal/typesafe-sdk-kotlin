@@ -116,8 +116,44 @@ System.out.println(result.getChoices().get("department").getChoice());
 client.close();
 ```
 
-In Kotlin, every model is created with a `Type { ... }` function. In Java, every model has a
-`Type.builder()`. All models are immutable and provide `toBuilder()`.
+Use `Type { ... }` in Kotlin or `Type.builder()` in Java to build requests and questions.
+To edit a copy of a request, call `toBuilder()`.
+
+### Image input
+
+[Image input](https://docs.typesafe.ai/images) is experimental. For a single photo, pass
+the image to `state` and opt in with `images(true)` in the request options.
+
+```kotlin
+val photo = Image.fromBytes(photoBytes)
+val request = SystemOneRequest {
+    state(photo)
+    putQuestion("mug", NoulQuestion { instructions("Is there a mug in the photo?") })
+}
+val result = client.systemOne(request, RequestOptions { images(true) })
+```
+
+In Java, pass the photo to `SystemOneRequest.builder().state(photo)` and use
+`RequestOptions.builder().images(true).build()`. You can also set the
+`TypeSafe-Danger-Zone-Images` header to `true`.
+
+`Image.fromBase64(data)` ignores whitespace in wrapped base64. `Image.fromFile(path)`
+reads a file synchronously and can throw `IOException`. Call it off the main thread.
+
+For several images, call `image(photo)` for each one. The builder returns an
+`ImageReference` and reuses it for equal bytes. Interpolate the reference in text
+or use `reference.value` in JSON. To use a photo as a question's instructions or as
+one of its criteria, pass `imageEntry(photo)` there. For a custom name, use
+`putImage(reference, photo)`.
+Replacing `state(photo)` drops the old photo unless another field still uses it.
+Explicitly registered images need a reference in the state, instructions or criteria.
+Use `removeImage(reference)` to drop an image when editing a request.
+
+Use an upright, still PNG or JPEG up to 16 MiB, with each side between 280 and 1,568 pixels.
+The SDK checks the signature, and at the default endpoint the 16 MiB size, before
+sending. TypeSafe checks the contents and dimensions.
+TypeSafe's 32 MiB limit on a JSON request includes the full base64 string. The SDK
+checks it for the default endpoint and leaves other base URLs to their own limit.
 
 ### Noul questions
 
@@ -256,7 +292,8 @@ Retried requests carry an `X-TypeSafe-Retry-Count` header.
 
 At `INFO`, the client logs one line per request. At `DEBUG`, it also logs headers and bodies.
 Headers that carry credentials, such as `Authorization`, API keys, cookies, tokens, and secrets,
-are redacted. Request and response bodies are not redacted.
+are redacted. The SDK omits bodies with a `data_base64` field and keeps the request method,
+endpoint and headers. Other request and response text can still appear in the log.
 
 Logs go to `System.Logger` (name `net.bontal.typesafesdk`) on the JVM and to `android.util.Log`
 (tag `TypeSafe`) on Android. Use `logger { level, message -> ... }` to send them elsewhere.
