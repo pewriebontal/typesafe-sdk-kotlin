@@ -160,6 +160,36 @@ checks it for the default endpoint and leaves other base URLs to their own limit
 A `NoulQuestion` needs instructions or at least one outcome in `NoulCriteria`.
 You can supply both. The builder rejects empty questions.
 
+### Box questions
+
+A [Box question](https://docs.typesafe.ai/primitives/box) locates one object in an image.
+This feature is experimental in Jev 1.14. Include an image and set
+`TypeSafe-Danger-Zone-Images` to `true`.
+
+In Kotlin, add `putQuestion("location", BoxQuestion { instructions("Locate the mug.") })`
+and read `result.boxes.getValue("location").box`.
+
+In Java, start with a request builder that already contains the image.
+
+```java
+builder.putQuestion("location", BoxQuestion.builder().instructions("Locate the mug.").build());
+RequestOptions options = RequestOptions.builder()
+        .images(true)
+        .build();
+SystemOneResult result = client.systemOne(builder.build(), options);
+BoxCoordinates box = result.getBoxes().get("location").getBox();
+```
+
+Jev can return a box even if the mug is missing. Ask a Noul question in the same request
+to check for the mug. Missing or null confidence becomes `null`.
+
+Each edge is an independent prediction relative to the top left. The SDK keeps
+the values as received, even when edges coincide or cross. To get pixels, multiply
+`left` and `right` by the image width and `top` and `bottom` by its height.
+
+Add cases for `BoxQuestion` and `BoxAnswer` to exhaustive Kotlin `when` expressions
+over `Question` and `Answer`.
+
 ### Blocking, coroutine, and future clients
 
 - `TypeSafeClientAsync` has `suspend` functions for coroutine code.

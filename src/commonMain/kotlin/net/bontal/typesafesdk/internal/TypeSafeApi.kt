@@ -29,6 +29,7 @@ import net.bontal.typesafesdk.ApiResponseValidationException
 import net.bontal.typesafesdk.ApiTimeoutException
 import net.bontal.typesafesdk.AuthenticationException
 import net.bontal.typesafesdk.BadRequestException
+import net.bontal.typesafesdk.BoxQuestion
 import net.bontal.typesafesdk.ConfigModifier
 import net.bontal.typesafesdk.Headers
 import net.bontal.typesafesdk.HttpResponseFor
@@ -100,6 +101,9 @@ internal class TypeSafeApi private constructor(
         options: RequestOptions,
     ): HttpResponseFor<SystemOneResult> {
         val body = request.toJson(config.defaultModel, config.maxRequestBytes)
+        if ("questions" !in request.additionalBodyProperties && request.questions.values.any { it is BoxQuestion }) {
+            require(!(body["assets"] as? JsonObject).isNullOrEmpty()) { "Box questions require an image asset" }
+        }
         val payload = body.toString()
         val hasImages = !(body["assets"] as? JsonObject).isNullOrEmpty()
         return send(HttpMethod.Post, "/v1/systemone", payload, options, hasImages) { json, headers ->

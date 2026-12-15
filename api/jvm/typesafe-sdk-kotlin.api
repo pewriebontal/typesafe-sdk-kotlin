@@ -28,6 +28,80 @@ public final class net/bontal/typesafesdk/AuthenticationException : net/bontal/t
 public final class net/bontal/typesafesdk/BadRequestException : net/bontal/typesafesdk/ApiException {
 }
 
+public final class net/bontal/typesafesdk/BoxAnswer : net/bontal/typesafesdk/Answer {
+	public static final field Companion Lnet/bontal/typesafesdk/BoxAnswer$Companion;
+	public synthetic fun <init> (Lnet/bontal/typesafesdk/BoxCoordinates;Ljava/lang/Double;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public static final fun builder ()Lnet/bontal/typesafesdk/BoxAnswer$Builder;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBox ()Lnet/bontal/typesafesdk/BoxCoordinates;
+	public final fun getConfidence ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public final fun toBuilder ()Lnet/bontal/typesafesdk/BoxAnswer$Builder;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/bontal/typesafesdk/BoxAnswer$Builder {
+	public final fun box (Lnet/bontal/typesafesdk/BoxCoordinates;)Lnet/bontal/typesafesdk/BoxAnswer$Builder;
+	public final fun build ()Lnet/bontal/typesafesdk/BoxAnswer;
+	public final fun confidence (D)Lnet/bontal/typesafesdk/BoxAnswer$Builder;
+	public final fun noConfidence ()Lnet/bontal/typesafesdk/BoxAnswer$Builder;
+}
+
+public final class net/bontal/typesafesdk/BoxAnswer$Companion {
+	public final fun builder ()Lnet/bontal/typesafesdk/BoxAnswer$Builder;
+}
+
+public final class net/bontal/typesafesdk/BoxCoordinates {
+	public static final field Companion Lnet/bontal/typesafesdk/BoxCoordinates$Companion;
+	public synthetic fun <init> (DDDDLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public static final fun builder ()Lnet/bontal/typesafesdk/BoxCoordinates$Builder;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBottom ()D
+	public final fun getLeft ()D
+	public final fun getRight ()D
+	public final fun getTop ()D
+	public fun hashCode ()I
+	public final fun toBuilder ()Lnet/bontal/typesafesdk/BoxCoordinates$Builder;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/bontal/typesafesdk/BoxCoordinates$Builder {
+	public final fun bottom (D)Lnet/bontal/typesafesdk/BoxCoordinates$Builder;
+	public final fun build ()Lnet/bontal/typesafesdk/BoxCoordinates;
+	public final fun left (D)Lnet/bontal/typesafesdk/BoxCoordinates$Builder;
+	public final fun right (D)Lnet/bontal/typesafesdk/BoxCoordinates$Builder;
+	public final fun top (D)Lnet/bontal/typesafesdk/BoxCoordinates$Builder;
+}
+
+public final class net/bontal/typesafesdk/BoxCoordinates$Companion {
+	public final fun builder ()Lnet/bontal/typesafesdk/BoxCoordinates$Builder;
+}
+
+public final class net/bontal/typesafesdk/BoxKt {
+	public static final synthetic fun BoxQuestion (Lkotlin/jvm/functions/Function1;)Lnet/bontal/typesafesdk/BoxQuestion;
+}
+
+public final class net/bontal/typesafesdk/BoxQuestion : net/bontal/typesafesdk/Question {
+	public static final field Companion Lnet/bontal/typesafesdk/BoxQuestion$Companion;
+	public synthetic fun <init> (Lnet/bontal/typesafesdk/Entry;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public static final fun builder ()Lnet/bontal/typesafesdk/BoxQuestion$Builder;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getInstructions ()Lnet/bontal/typesafesdk/Entry;
+	public fun hashCode ()I
+	public final fun toBuilder ()Lnet/bontal/typesafesdk/BoxQuestion$Builder;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/bontal/typesafesdk/BoxQuestion$Builder {
+	public final fun build ()Lnet/bontal/typesafesdk/BoxQuestion;
+	public final fun instructions (Ljava/lang/String;)Lnet/bontal/typesafesdk/BoxQuestion$Builder;
+	public final fun instructions (Lnet/bontal/typesafesdk/Entry;)Lnet/bontal/typesafesdk/BoxQuestion$Builder;
+}
+
+public final class net/bontal/typesafesdk/BoxQuestion$Companion {
+	public final fun builder ()Lnet/bontal/typesafesdk/BoxQuestion$Builder;
+}
+
 public final class net/bontal/typesafesdk/ChoiceAnswer : net/bontal/typesafesdk/Answer {
 	public static final field Companion Lnet/bontal/typesafesdk/ChoiceAnswer$Companion;
 	public synthetic fun <init> (Ljava/lang/String;DLjava/util/Map;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -518,6 +592,7 @@ public final class net/bontal/typesafesdk/SystemOneResult {
 	public static final fun builder ()Lnet/bontal/typesafesdk/SystemOneResult$Builder;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAnswers ()Ljava/util/Map;
+	public final fun getBoxes ()Ljava/util/Map;
 	public final fun getChoices ()Ljava/util/Map;
 	public final fun getModel ()Ljava/lang/String;
 	public final fun getNouls ()Ljava/util/Map;
