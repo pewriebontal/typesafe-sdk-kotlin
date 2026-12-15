@@ -28,19 +28,65 @@ import net.bontal.typesafesdk.TokenUsage
 
 internal val DefaultJson: Json = Json { ignoreUnknownKeys = true }
 
+private const val MAX_CONTENT_DEPTH = 64
+
+private fun JsonElement.requestContent(remaining: Int = Int.MAX_VALUE): JsonElement {
+    if (this is JsonPrimitive) {
+        return if (!isString && content.toDoubleOrNull()?.isFinite() == false) JsonPrimitive(content) else this
+    }
+    require(remaining > 0) { "Request content exceeds $MAX_CONTENT_DEPTH nested levels" }
+    return when (this) {
+        is JsonArray -> {
+            var copy: MutableList<JsonElement>? = null
+            for (index in indices) {
+                val value = this[index]
+                val normalized = value.requestContent(remaining - 1)
+                if (normalized !== value) {
+                    if (copy == null) copy = toMutableList()
+                    copy[index] = normalized
+                }
+            }
+            copy?.let(::JsonArray) ?: this
+        }
+        is JsonObject -> mapContent { _, value -> value.requestContent(remaining - 1) }
+        else -> this
+    }
+}
+
+private inline fun JsonObject.mapContent(transform: (String, JsonElement) -> JsonElement): JsonObject {
+    var copy: MutableMap<String, JsonElement>? = null
+    for ((key, value) in this) {
+        val normalized = transform(key, value)
+        if (normalized !== value) {
+            if (copy == null) copy = toMutableMap()
+            copy[key] = normalized
+        }
+    }
+    return copy?.let(::JsonObject) ?: this
+}
+
+private fun JsonElement.questionContent(): JsonElement {
+    if (this !is JsonObject) return requestContent()
+    return mapContent { key, value ->
+        when (key) {
+            "instructions", "criteria" -> value.requestContent(MAX_CONTENT_DEPTH)
+            else -> value.requestContent()
+        }
+    }
+}
+
 internal fun SystemOneRequest.toJson(defaultModel: String): JsonObject = buildJsonObject {
     put("state", state.toJson())
     put("model", model ?: defaultModel)
-    put(
-        "questions",
-        buildJsonObject {
-            for ((name, question) in questions) {
-                put(name, question.toJson())
-            }
-        },
-    )
-    for ((name, value) in additionalBodyProperties) {
-        put(name, value)
+    put("questions", buildJsonObject {
+        for ((name, question) in questions) put(name, question.toJson())
+    })
+    for ((name, value) in additionalBodyProperties) put(name, value)
+}.mapContent { key, value ->
+    when {
+        key == "state" -> value.requestContent(MAX_CONTENT_DEPTH)
+        key == "questions" && value is JsonObject -> value.mapContent { _, question -> question.questionContent() }
+        else -> value.requestContent()
     }
 }
 

@@ -285,11 +285,22 @@ retried.
 
 - `SystemOneRequest.Builder.putAdditionalBodyProperty` sends request fields that the SDK does not
   model yet. They are added last and replace any field with the same name.
-- `RawQuestion(jsonObject)` sends a question object unchanged, including question types that the
-  SDK does not know about.
+- Use `RawQuestion(jsonObject)` for question types the SDK does not recognize.
 - Answers of an unknown type are skipped and logged as a warning. They remain available in the raw
   response body.
 - Unknown fields in responses are ignored.
+
+### Structured input
+
+TypeSafe [accepts only finite numbers](https://docs.typesafe.ai/api/errors). The client
+sends `NaN`, `Infinity`, and `-Infinity` as strings. It also quotes numbers that overflow
+a `Double`, so `1e400` becomes `"1e400"`. Other numbers and strings keep their types.
+
+The client applies overrides first, then normalizes numbers in typed questions, raw
+questions and extra fields. It counts up to 64 nested objects or arrays in each
+`state`, `instructions` and `criteria` value. The `criteria` object or array counts
+as one level, leaving 63 for an individual entry. Other extension fields have no
+SDK depth limit.
 
 ## Platform notes
 
