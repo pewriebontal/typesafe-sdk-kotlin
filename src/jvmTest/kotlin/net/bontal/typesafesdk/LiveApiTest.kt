@@ -218,7 +218,7 @@ class LiveApiTest {
                 it.systemOne(
                     SystemOneRequest {
                         state("hello")
-                        putQuestion("q", NoulQuestion {})
+                        putQuestion("q", RawQuestion(buildJsonObject { put("type", "noul") }))
                     },
                 )
             }

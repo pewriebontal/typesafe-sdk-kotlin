@@ -472,7 +472,9 @@ class TypeSafeClientTest {
     @Test
     fun rejectsInvalidQuestions() {
         assertFailsWith<IllegalArgumentException> { SystemOneRequest { state("state") } }
-        assertFailsWith<IllegalStateException> { SystemOneRequest { putQuestion("q", NoulQuestion {}) } }
+        assertFailsWith<IllegalStateException> {
+            SystemOneRequest { putQuestion("q", NoulQuestion { instructions("Is this urgent?") }) }
+        }
         assertFailsWith<IllegalArgumentException> { ScoreQuestion {} }
         assertFailsWith<IllegalArgumentException> { ScoreQuestion { criteria((1..11).map { Entry("level-$it") }) } }
         assertFailsWith<IllegalArgumentException> { ChoiceQuestion {} }
@@ -487,6 +489,19 @@ class TypeSafeClientTest {
             }
         }
         assertFailsWith<IllegalArgumentException> { RawQuestion(buildJsonObject { put("instructions", "no type") }) }
+    }
+
+    @Test
+    fun noulNeedsInstructionsOrAnOutcomeDescription() {
+        assertFailsWith<IllegalArgumentException> { NoulQuestion {} }
+        assertFailsWith<IllegalArgumentException> { NoulQuestion { criteria(NoulCriteria {}) } }
+        assertEquals(Entry("urgent"), NoulQuestion { instructions("urgent") }.instructions)
+        val yes = NoulQuestion { criteria(NoulCriteria { yes("urgent") }) }
+        val no = NoulQuestion { criteria(NoulCriteria { no("can wait") }) }
+        assertEquals(Entry("urgent"), yes.criteria?.yes)
+        assertEquals(Entry("can wait"), no.criteria?.no)
+        assertFailsWith<IllegalArgumentException> { yes.toBuilder().criteria(null).build() }
+        assertEquals(no, no.toBuilder().build())
     }
 
     @Test

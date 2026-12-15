@@ -12,6 +12,12 @@ public sealed interface Question {
 
 public class NoulQuestion private constructor(override val instructions: Entry?, public val criteria: NoulCriteria?) :
     Question {
+    init {
+        require(instructions != null || criteria?.yes != null || criteria?.no != null) {
+            "A Noul question requires instructions or at least one outcome description"
+        }
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is NoulQuestion) return false
