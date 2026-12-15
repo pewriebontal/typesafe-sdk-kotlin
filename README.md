@@ -247,7 +247,8 @@ as SLF4J routes them.
 
 ## Error handling
 
-All exceptions thrown by the client extend `TypeSafeException`.
+The client throws a subclass of `TypeSafeException` for API errors, connection failures,
+and invalid responses.
 
 | Exception | Thrown when |
 |---|---|
@@ -255,6 +256,8 @@ All exceptions thrown by the client extend `TypeSafeException`.
 | `AuthenticationException` | The API returned 401. |
 | `PermissionDeniedException` | The API returned 403. |
 | `NotFoundException` | The API returned 404. |
+| `PayloadTooLargeException` | The API returned 413. Reduce the size of the request body. |
+| `UnsupportedMediaTypeException` | The API returned 415. Check `Content-Encoding`. |
 | `UnprocessableEntityException` | The API returned 422. |
 | `RateLimitException` | The API returned 429. `retryAfterMillis` holds the requested wait. |
 | `InternalServerException` | The API returned a 5xx status. |
@@ -262,6 +265,9 @@ All exceptions thrown by the client extend `TypeSafeException`.
 | `ApiResponseValidationException` | A 2xx response was missing required data. `fieldPath` names the field, for example `answers.tone.confidence`. |
 | `ApiConnectionException` | The request failed without an HTTP response. |
 | `ApiTimeoutException` | An attempt exceeded the timeout. Extends `ApiConnectionException`. |
+
+A catch block for `UnexpectedStatusCodeException` also catches 413 and 415. The client
+does not retry either response by default.
 
 The status exceptions extend `ApiException`, which provides `statusCode`, `body` (`null` for an
 empty body), `headers`, `endpoint`, and `requestId`. `endpoint` contains the method and URL without
