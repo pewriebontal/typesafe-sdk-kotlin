@@ -288,12 +288,19 @@ internal class TypeSafeApi private constructor(
         fun default(name: String, value: String) {
             if (!headers.contains(name)) headers[name] = value
         }
-        default(HttpHeaders.Authorization, "Bearer ${config.apiKey}")
+        val authorization = "Bearer ${config.apiKey}"
+        val typeSafe = config.usesTypeSafeEndpoint
+        if (!typeSafe) default(HttpHeaders.Authorization, authorization)
         default(HttpHeaders.Accept, ContentType.Application.Json.toString())
         default(HttpHeaders.UserAgent, "typesafe-sdk-kotlin/$VERSION")
-        default("X-TypeSafe-SDK", "typesafe-sdk-kotlin/$VERSION")
-        default("X-TypeSafe-Runtime", platformRuntime())
-        if (retryCount > 0) default(RETRY_COUNT_HEADER, retryCount.toString())
+        manageHeaders(
+            buildMap {
+                if (typeSafe) put(HttpHeaders.Authorization, authorization)
+                put("X-TypeSafe-SDK", "typesafe-sdk-kotlin/$VERSION")
+                put("X-TypeSafe-Runtime", platformRuntime())
+                put(RETRY_COUNT_HEADER, retryCount.takeIf { it > 0 }?.toString())
+            },
+        )
     }
 
     private class Call(
