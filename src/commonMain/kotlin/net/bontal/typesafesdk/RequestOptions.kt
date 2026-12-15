@@ -12,6 +12,7 @@ public class RequestOptions private constructor(
     public val timeout: Duration?,
     public val retry: RetryStrategy?,
     headers: Map<String, String>,
+    public val longContext: Boolean?,
 ) {
     init {
         timeout?.let(::requireValidTimeout)
@@ -25,27 +26,34 @@ public class RequestOptions private constructor(
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is RequestOptions) return false
-        return timeout == other.timeout && retry == other.retry && headers == other.headers
+        return timeout == other.timeout && retry == other.retry && headers == other.headers &&
+            longContext == other.longContext
     }
 
     override fun hashCode(): Int {
         var result = timeout?.hashCode() ?: 0
         result = 31 * result + (retry?.hashCode() ?: 0)
         result = 31 * result + headers.hashCode()
+        result = 31 * result + longContext.hashCode()
         return result
     }
 
-    override fun toString(): String = "RequestOptions(timeout=$timeout, retry=$retry, headers=${headers.keys})"
+    override fun toString(): String =
+        "RequestOptions(timeout=$timeout, retry=$retry, headers=${headers.keys}, longContext=$longContext)"
 
     public fun toBuilder(): Builder = Builder()
         .timeout(timeout)
         .retry(retry)
         .headers(headers)
+        .apply { this@RequestOptions.longContext?.let { longContext(it) } }
 
     public class Builder internal constructor() {
         private var timeout: Duration? = null
         private var retry: RetryStrategy? = null
         private val headers = LinkedHashMap<String, String>()
+        private var longContext: Boolean? = null
+
+        public fun longContext(enabled: Boolean): Builder = apply { longContext = enabled }
 
         public fun timeout(timeout: Duration?): Builder = apply { this.timeout = timeout }
 
@@ -60,7 +68,7 @@ public class RequestOptions private constructor(
 
         public fun putHeader(name: String, value: String): Builder = apply { headers[name] = value }
 
-        public fun build(): RequestOptions = RequestOptions(timeout, retry, headers)
+        public fun build(): RequestOptions = RequestOptions(timeout, retry, headers, longContext)
     }
 
     public companion object {
