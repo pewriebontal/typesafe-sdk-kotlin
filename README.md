@@ -119,6 +119,11 @@ client.close();
 In Kotlin, every model is created with a `Type { ... }` function. In Java, every model has a
 `Type.builder()`. All models are immutable and provide `toBuilder()`.
 
+### Noul questions
+
+A `NoulQuestion` needs instructions or at least one outcome in `NoulCriteria`.
+You can supply both. The builder rejects empty questions.
+
 ### Blocking, coroutine, and future clients
 
 - `TypeSafeClientAsync` has `suspend` functions for coroutine code.
