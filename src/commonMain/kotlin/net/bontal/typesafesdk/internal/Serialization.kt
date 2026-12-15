@@ -12,6 +12,9 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import net.bontal.typesafesdk.Answer
+import net.bontal.typesafesdk.BoxAnswer
+import net.bontal.typesafesdk.BoxCoordinates
+import net.bontal.typesafesdk.BoxQuestion
 import net.bontal.typesafesdk.ChoiceAnswer
 import net.bontal.typesafesdk.ChoiceQuestion
 import net.bontal.typesafesdk.Entry
@@ -137,6 +140,11 @@ internal fun Question.toJson(): JsonObject = when (this) {
         )
     }
 
+    is BoxQuestion -> buildJsonObject {
+        put("type", "box")
+        instructions?.let { put("instructions", it.toJson()) }
+    }
+
     is RawQuestion -> json
 }
 
@@ -214,6 +222,8 @@ private fun JsonElement.toAnswer(path: String, type: String): Answer? {
             .noul(required("noul").number(child(path, "noul")))
             .build()
 
+        "box" -> answer.toBoxAnswer(path)
+
         "choice" -> ChoiceAnswer.builder()
             .choice(required("choice").string(child(path, "choice")))
             .confidence(required("confidence").number(child(path, "confidence")))
@@ -232,6 +242,27 @@ private fun JsonElement.toAnswer(path: String, type: String): Answer? {
 
         else -> null
     }
+}
+
+private fun JsonElement.finite(path: String): Double = number(path).also {
+    if (!it.isFinite()) throw ResponseFieldException(path, "expected a finite number")
+}
+
+private fun JsonObject.toBoxAnswer(path: String): BoxAnswer {
+    val boxPath = child(path, "box")
+    val box = field(path, "box").obj(boxPath)
+    fun edge(key: String): Double = box.field(boxPath, key).finite(child(boxPath, key))
+    val coordinates = BoxCoordinates.builder()
+        .top(edge("top"))
+        .bottom(edge("bottom"))
+        .left(edge("left"))
+        .right(edge("right"))
+        .build()
+    val builder = BoxAnswer.builder().box(coordinates)
+    this["confidence"]?.takeUnless { it is JsonNull }?.let {
+        builder.confidence(it.finite(child(path, "confidence")))
+    }
+    return builder.build()
 }
 
 internal fun JsonElement.toModelCards(): List<ModelCard> {

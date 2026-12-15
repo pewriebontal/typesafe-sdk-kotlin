@@ -182,6 +182,8 @@ public class SystemOneResult private constructor(
 
     public val nouls: Map<String, NoulAnswer> by lazy { answersOf() }
 
+    public val boxes: Map<String, BoxAnswer> by lazy { answersOf() }
+
     private inline fun <reified T : Answer> answersOf(): Map<String, T> = buildMap {
         for ((name, answer) in answers) {
             if (answer is T) put(name, answer)
