@@ -13,13 +13,14 @@ public class RequestOptions private constructor(
     public val retry: RetryStrategy?,
     headers: Map<String, String>,
     public val longContext: Boolean?,
+    public val images: Boolean?,
 ) {
     init {
         timeout?.let(::requireValidTimeout)
         requireValidHeaders(headers)
     }
 
-    public val headers: Map<String, String> = headers.toMap()
+    public val headers: Map<String, String> = buildMap { putAll(headers) }
 
     public val timeoutMillis: Long? get() = timeout?.inWholeMilliseconds
 
@@ -27,7 +28,8 @@ public class RequestOptions private constructor(
         if (this === other) return true
         if (other !is RequestOptions) return false
         return timeout == other.timeout && retry == other.retry && headers == other.headers &&
-            longContext == other.longContext
+            longContext == other.longContext &&
+            images == other.images
     }
 
     override fun hashCode(): Int {
@@ -35,25 +37,31 @@ public class RequestOptions private constructor(
         result = 31 * result + (retry?.hashCode() ?: 0)
         result = 31 * result + headers.hashCode()
         result = 31 * result + longContext.hashCode()
+        result = 31 * result + images.hashCode()
         return result
     }
 
     override fun toString(): String =
-        "RequestOptions(timeout=$timeout, retry=$retry, headers=${headers.keys}, longContext=$longContext)"
+        "RequestOptions(timeout=$timeout, retry=$retry, headers=${headers.keys}, " +
+        "longContext=$longContext, images=$images)"
 
     public fun toBuilder(): Builder = Builder()
         .timeout(timeout)
         .retry(retry)
         .headers(headers)
         .apply { this@RequestOptions.longContext?.let { longContext(it) } }
+        .apply { this@RequestOptions.images?.let { images(it) } }
 
     public class Builder internal constructor() {
         private var timeout: Duration? = null
         private var retry: RetryStrategy? = null
         private val headers = LinkedHashMap<String, String>()
         private var longContext: Boolean? = null
+        private var images: Boolean? = null
 
         public fun longContext(enabled: Boolean): Builder = apply { longContext = enabled }
+
+        public fun images(enabled: Boolean): Builder = apply { images = enabled }
 
         public fun timeout(timeout: Duration?): Builder = apply { this.timeout = timeout }
 
@@ -68,7 +76,8 @@ public class RequestOptions private constructor(
 
         public fun putHeader(name: String, value: String): Builder = apply { headers[name] = value }
 
-        public fun build(): RequestOptions = RequestOptions(timeout, retry, headers, longContext)
+        public fun build(): RequestOptions =
+            RequestOptions(timeout, retry, headers, longContext, images)
     }
 
     public companion object {

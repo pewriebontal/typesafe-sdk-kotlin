@@ -22,6 +22,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import net.bontal.typesafesdk.ApiConnectionException
 import net.bontal.typesafesdk.ApiException
 import net.bontal.typesafesdk.ApiResponseValidationException
@@ -98,8 +99,10 @@ internal class TypeSafeApi private constructor(
         request: SystemOneRequest,
         options: RequestOptions,
     ): HttpResponseFor<SystemOneResult> {
-        val payload = request.toJson(config.defaultModel).toString()
-        return send(HttpMethod.Post, "/v1/systemone", payload, options) { json, headers ->
+        val body = request.toJson(config.defaultModel, config.maxRequestBytes)
+        val payload = body.toString()
+        val hasImages = !(body["assets"] as? JsonObject).isNullOrEmpty()
+        return send(HttpMethod.Post, "/v1/systemone", payload, options, hasImages) { json, headers ->
             json.toSystemOneResult(headers[REQUEST_ID_HEADER]) { name, type ->
                 log.warn {
                     "Skipped answer `$name` with unknown type `$type`; " +
@@ -117,6 +120,7 @@ internal class TypeSafeApi private constructor(
         path: String,
         payload: String?,
         options: RequestOptions,
+        hasImages: Boolean = false,
         parse: (JsonElement, Headers) -> T,
     ): HttpResponseFor<T> {
         val call = Call(
@@ -124,6 +128,7 @@ internal class TypeSafeApi private constructor(
             config.baseUrl + path,
             payload,
             options,
+            hasImages,
             options.retry ?: config.retry,
             options.timeout ?: config.timeout,
         )
@@ -146,7 +151,7 @@ internal class TypeSafeApi private constructor(
             retryCount++
             log.info {
                 "Retrying ${call.endpoint} in $delayMillis ms (retry $retryCount of ${retry.maxRetries}): " +
-                    failure.exception.message
+                    logBody(failure.exception.message.orEmpty())
             }
             delay(delayMillis)
         }
@@ -168,17 +173,20 @@ internal class TypeSafeApi private constructor(
                     socketTimeoutMillis = timeout.inWholeMilliseconds
                 }
                 applyHeaders(call.options, retryCount)
+                if (call.hasImages) applyImageOptions(call.options)
                 if (call.payload != null) {
                     contentType(ContentType.Application.Json)
                     setBody(call.payload)
                 }
                 log.debug {
                     val requestHeaders = redactHeaders(headers.entries())
-                    "Request ${call.endpoint} headers=$requestHeaders body=${call.payload.orEmpty()}"
+                    "Request ${call.endpoint} headers=$requestHeaders body=${logBody(call.payload.orEmpty())}"
                 }
             }
             Triple(response.status.value, Headers.of(response.headers.toMap()), response.bodyAsText())
         } catch (e: CancellationException) {
+            throw e
+        } catch (e: ImageOptInException) {
             throw e
         } catch (e: Exception) {
             if (closed.load() || !client.isActive) throw IllegalStateException(CLOSED_MESSAGE, e)
@@ -189,7 +197,8 @@ internal class TypeSafeApi private constructor(
                 ApiConnectionException("Connection error: ${e.message}", e)
             }
             log.info {
-                "${call.endpoint} failed after ${started.elapsedNow().inWholeMilliseconds} ms: ${failure.message}"
+                "${call.endpoint} failed after ${started.elapsedNow().inWholeMilliseconds} ms: " +
+                    logBody(failure.message.orEmpty())
             }
             return Outcome.Failure(
                 failure,
@@ -202,7 +211,7 @@ internal class TypeSafeApi private constructor(
                 (responseHeaders[REQUEST_ID_HEADER]?.let { " (request id $it)" } ?: "")
         }
         log.debug {
-            "Response ${call.endpoint} headers=${redactHeaders(responseHeaders.toMap().entries)} body=$body"
+            "Response ${call.endpoint} headers=${redactHeaders(responseHeaders.toMap().entries)} body=${logBody(body)}"
         }
         if (status in 200..299) {
             return Outcome.Success(
@@ -273,6 +282,7 @@ internal class TypeSafeApi private constructor(
         val url: String,
         val payload: String?,
         val options: RequestOptions,
+        val hasImages: Boolean,
         val retry: RetryStrategy,
         val timeout: Duration,
     ) {

@@ -1,6 +1,10 @@
 package net.bontal.typesafesdk
 
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import net.bontal.typesafesdk.internal.toJson
+import net.bontal.typesafesdk.internal.unusedImageReferences
+import net.bontal.typesafesdk.internal.validateReferenceNames
 import kotlin.jvm.JvmStatic
 import kotlin.jvm.JvmSynthetic
 
@@ -9,15 +13,42 @@ public class SystemOneRequest private constructor(
     questions: Map<String, Question>,
     public val model: String?,
     additionalBodyProperties: Map<String, JsonElement>,
+    images: Map<String, Image>,
+    implicitReferences: Set<String>,
 ) {
     init {
         require(questions.isNotEmpty()) { "questions must not be empty" }
         require(model == null || model.isNotBlank()) { "model must not be blank" }
     }
 
-    public val questions: Map<String, Question> = questions.toMap()
+    public val questions: Map<String, Question> = buildMap { putAll(questions) }
 
-    public val additionalBodyProperties: Map<String, JsonElement> = additionalBodyProperties.toMap()
+    public val additionalBodyProperties: Map<String, JsonElement> = buildMap { putAll(additionalBodyProperties) }
+
+    public val images: Map<String, Image>
+    private val implicitReferences: Set<String>
+
+    init {
+        val unused = if (implicitReferences.isEmpty()) {
+            emptySet()
+        } else {
+            unusedImageReferences(
+                additionalBodyProperties["state"] ?: state.toJson(),
+                additionalBodyProperties["questions"] ?: JsonObject(questions.mapValues { it.value.toJson() }),
+                images.keys,
+            )
+        }
+        this.implicitReferences = implicitReferences - unused
+        this.images = buildMap {
+            for ((name, image) in images) {
+                if (name !in implicitReferences || name !in unused) put(name, image)
+            }
+        }
+        require(this.images.isEmpty() || "assets" !in additionalBodyProperties) {
+            "Choose either typed images or a raw assets map"
+        }
+        validateReferenceNames(this.images.keys)
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -25,7 +56,8 @@ public class SystemOneRequest private constructor(
         return state == other.state &&
             questions == other.questions &&
             model == other.model &&
-            additionalBodyProperties == other.additionalBodyProperties
+            additionalBodyProperties == other.additionalBodyProperties &&
+            images == other.images
     }
 
     override fun hashCode(): Int {
@@ -33,27 +65,74 @@ public class SystemOneRequest private constructor(
         result = 31 * result + questions.hashCode()
         result = 31 * result + (model?.hashCode() ?: 0)
         result = 31 * result + additionalBodyProperties.hashCode()
+        result = 31 * result + images.hashCode()
         return result
     }
 
     override fun toString(): String = "SystemOneRequest(state=$state, questions=$questions, model=$model, " +
-        "additionalBodyProperties=$additionalBodyProperties)"
+        "additionalBodyProperties=${additionalBodyProperties.keys}, images=${images.size})"
 
-    public fun toBuilder(): Builder = Builder()
+    public fun toBuilder(): Builder = Builder(images, implicitReferences)
         .state(state)
         .questions(questions)
         .model(model)
         .additionalBodyProperties(additionalBodyProperties)
 
-    public class Builder internal constructor() {
+    public class Builder internal constructor(
+        images: Map<String, Image> = emptyMap(),
+        implicitReferences: Set<String> = emptySet(),
+    ) {
         private var state: Entry? = null
         private val questions = LinkedHashMap<String, Question>()
         private var model: String? = null
         private val additionalBodyProperties = LinkedHashMap<String, JsonElement>()
+        private val images = LinkedHashMap(images)
+        private val implicitReferences = implicitReferences.toMutableSet()
 
         public fun state(state: Entry): Builder = apply { this.state = state }
 
         public fun state(text: String): Builder = state(Entry.Text(text))
+
+        public fun state(photo: Image): Builder = state(registerImage(photo))
+
+        public fun state(reference: ImageReference): Builder = state(reference.value)
+
+        public fun images(images: Map<String, Image>): Builder = apply {
+            this.images.clear()
+            this.images.putAll(images)
+            implicitReferences.clear()
+        }
+
+        public fun putImage(reference: ImageReference, image: Image): Builder = putImage(reference.value, image)
+
+        public fun putImage(reference: String, image: Image): Builder = apply {
+            val previous = images[reference]
+            require(previous == null || previous == image) { "Image reference already belongs to a different image" }
+            images[reference] = image
+            implicitReferences.remove(reference)
+        }
+
+        public fun removeImage(reference: ImageReference): Builder = removeImage(reference.value)
+
+        public fun removeImage(reference: String): Builder = apply {
+            images.remove(reference)
+            implicitReferences.remove(reference)
+        }
+
+        public fun image(image: Image): ImageReference = registerImage(image).also {
+            implicitReferences.remove(it.value)
+        }
+
+        public fun imageEntry(image: Image): Entry = Entry.Text(registerImage(image).value)
+
+        private fun registerImage(image: Image): ImageReference {
+            val existing = images.entries.firstOrNull { it.value == image }
+            if (existing != null) return ImageReference(existing.key)
+            val reference = image.reference
+            putImage(reference, image)
+            implicitReferences.add(reference.value)
+            return reference
+        }
 
         public fun questions(questions: Map<String, Question>): Builder = apply {
             this.questions.clear()
@@ -78,6 +157,8 @@ public class SystemOneRequest private constructor(
             questions = questions,
             model = model,
             additionalBodyProperties = additionalBodyProperties,
+            images = images,
+            implicitReferences = implicitReferences,
         )
     }
 

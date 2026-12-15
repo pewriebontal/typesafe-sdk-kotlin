@@ -151,6 +151,42 @@ public final class net/bontal/typesafesdk/HttpResponseFor {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class net/bontal/typesafesdk/Image {
+	public static final field Companion Lnet/bontal/typesafesdk/Image$Companion;
+	public synthetic fun <init> (Lnet/bontal/typesafesdk/ImageFormat;[BLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public static final fun fromBase64 (Ljava/lang/String;)Lnet/bontal/typesafesdk/Image;
+	public static final fun fromBytes ([B)Lnet/bontal/typesafesdk/Image;
+	public static final fun fromFile (Ljava/lang/String;)Lnet/bontal/typesafesdk/Image;
+	public final fun getFormat ()Lnet/bontal/typesafesdk/ImageFormat;
+	public final fun getSize ()I
+	public fun hashCode ()I
+	public final fun toByteArray ()[B
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/bontal/typesafesdk/Image$Companion {
+	public final fun fromBase64 (Ljava/lang/String;)Lnet/bontal/typesafesdk/Image;
+	public final fun fromBytes ([B)Lnet/bontal/typesafesdk/Image;
+	public final fun fromFile (Ljava/lang/String;)Lnet/bontal/typesafesdk/Image;
+}
+
+public final class net/bontal/typesafesdk/ImageFormat : java/lang/Enum {
+	public static final field JPEG Lnet/bontal/typesafesdk/ImageFormat;
+	public static final field PNG Lnet/bontal/typesafesdk/ImageFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnet/bontal/typesafesdk/ImageFormat;
+	public static fun values ()[Lnet/bontal/typesafesdk/ImageFormat;
+}
+
+public final class net/bontal/typesafesdk/ImageReference {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class net/bontal/typesafesdk/InternalServerException : net/bontal/typesafesdk/ApiException {
 }
 
@@ -293,10 +329,11 @@ public final class net/bontal/typesafesdk/RawQuestion : net/bontal/typesafesdk/Q
 public final class net/bontal/typesafesdk/RequestOptions {
 	public static final field Companion Lnet/bontal/typesafesdk/RequestOptions$Companion;
 	public static final field NONE Lnet/bontal/typesafesdk/RequestOptions;
-	public synthetic fun <init> (Lkotlin/time/Duration;Lnet/bontal/typesafesdk/RetryStrategy;Ljava/util/Map;Ljava/lang/Boolean;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lkotlin/time/Duration;Lnet/bontal/typesafesdk/RetryStrategy;Ljava/util/Map;Ljava/lang/Boolean;Ljava/lang/Boolean;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public static final fun builder ()Lnet/bontal/typesafesdk/RequestOptions$Builder;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getImages ()Ljava/lang/Boolean;
 	public final fun getLongContext ()Ljava/lang/Boolean;
 	public final fun getRetry ()Lnet/bontal/typesafesdk/RetryStrategy;
 	public final fun getTimeout-FghU774 ()Lkotlin/time/Duration;
@@ -309,6 +346,7 @@ public final class net/bontal/typesafesdk/RequestOptions {
 public final class net/bontal/typesafesdk/RequestOptions$Builder {
 	public final fun build ()Lnet/bontal/typesafesdk/RequestOptions;
 	public final fun headers (Ljava/util/Map;)Lnet/bontal/typesafesdk/RequestOptions$Builder;
+	public final fun images (Z)Lnet/bontal/typesafesdk/RequestOptions$Builder;
 	public final fun longContext (Z)Lnet/bontal/typesafesdk/RequestOptions$Builder;
 	public final fun putHeader (Ljava/lang/String;Ljava/lang/String;)Lnet/bontal/typesafesdk/RequestOptions$Builder;
 	public final fun retry (Lnet/bontal/typesafesdk/RetryStrategy;)Lnet/bontal/typesafesdk/RequestOptions$Builder;
@@ -436,10 +474,11 @@ public final class net/bontal/typesafesdk/SystemOneKt {
 
 public final class net/bontal/typesafesdk/SystemOneRequest {
 	public static final field Companion Lnet/bontal/typesafesdk/SystemOneRequest$Companion;
-	public synthetic fun <init> (Lnet/bontal/typesafesdk/Entry;Ljava/util/Map;Ljava/lang/String;Ljava/util/Map;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lnet/bontal/typesafesdk/Entry;Ljava/util/Map;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public static final fun builder ()Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAdditionalBodyProperties ()Ljava/util/Map;
+	public final fun getImages ()Ljava/util/Map;
 	public final fun getModel ()Ljava/lang/String;
 	public final fun getQuestions ()Ljava/util/Map;
 	public final fun getState ()Lnet/bontal/typesafesdk/Entry;
@@ -449,14 +488,24 @@ public final class net/bontal/typesafesdk/SystemOneRequest {
 }
 
 public final class net/bontal/typesafesdk/SystemOneRequest$Builder {
+	public fun <init> ()V
 	public final fun additionalBodyProperties (Ljava/util/Map;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
 	public final fun build ()Lnet/bontal/typesafesdk/SystemOneRequest;
+	public final fun image (Lnet/bontal/typesafesdk/Image;)Lnet/bontal/typesafesdk/ImageReference;
+	public final fun imageEntry (Lnet/bontal/typesafesdk/Image;)Lnet/bontal/typesafesdk/Entry;
+	public final fun images (Ljava/util/Map;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
 	public final fun model (Ljava/lang/String;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
 	public final fun putAdditionalBodyProperty (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
+	public final fun putImage (Ljava/lang/String;Lnet/bontal/typesafesdk/Image;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
+	public final fun putImage (Lnet/bontal/typesafesdk/ImageReference;Lnet/bontal/typesafesdk/Image;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
 	public final fun putQuestion (Ljava/lang/String;Lnet/bontal/typesafesdk/Question;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
 	public final fun questions (Ljava/util/Map;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
+	public final fun removeImage (Ljava/lang/String;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
+	public final fun removeImage (Lnet/bontal/typesafesdk/ImageReference;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
 	public final fun state (Ljava/lang/String;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
 	public final fun state (Lnet/bontal/typesafesdk/Entry;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
+	public final fun state (Lnet/bontal/typesafesdk/Image;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
+	public final fun state (Lnet/bontal/typesafesdk/ImageReference;)Lnet/bontal/typesafesdk/SystemOneRequest$Builder;
 }
 
 public final class net/bontal/typesafesdk/SystemOneRequest$Companion {

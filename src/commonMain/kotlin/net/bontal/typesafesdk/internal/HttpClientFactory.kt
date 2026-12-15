@@ -29,5 +29,6 @@ internal fun createHttpClient(config: TypeSafeConfig): HttpClient {
             null -> Unit
         }
     }
+    client.installImageOptIn()
     return client
 }

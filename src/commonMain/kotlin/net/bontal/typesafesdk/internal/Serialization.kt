@@ -75,7 +75,7 @@ private fun JsonElement.questionContent(): JsonElement {
     }
 }
 
-internal fun SystemOneRequest.toJson(defaultModel: String): JsonObject = buildJsonObject {
+internal fun SystemOneRequest.toJson(defaultModel: String, maxBytes: Long? = null): JsonObject = buildJsonObject {
     put("state", state.toJson())
     put("model", model ?: defaultModel)
     put("questions", buildJsonObject {
@@ -88,6 +88,12 @@ internal fun SystemOneRequest.toJson(defaultModel: String): JsonObject = buildJs
         key == "questions" && value is JsonObject -> value.mapContent { _, question -> question.questionContent() }
         else -> value.requestContent()
     }
+}.let { body ->
+    if (images.isEmpty()) return@let body
+    require(unusedImageReferences(body.getValue("state"), body["questions"], images.keys).isEmpty()) {
+        "Every image must be referenced in state, instructions, or criteria"
+    }
+    JsonObject(body + ("assets" to images.toAssets(maxBytes)))
 }
 
 internal fun Question.toJson(): JsonObject = when (this) {

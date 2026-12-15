@@ -19,6 +19,9 @@ internal class Log(val config: TypeSafeConfig) {
     }
 }
 
+internal fun logBody(body: String): String =
+    if ("\"data_base64\"" in body) "<image payload omitted>" else body
+
 internal fun redactHeaders(headers: Iterable<Map.Entry<String, List<String>>>): String =
     headers.joinToString(prefix = "{", postfix = "}") { (name, values) ->
         "$name: ${if (isSecretHeader(name)) "<redacted>" else values.joinToString()}"
