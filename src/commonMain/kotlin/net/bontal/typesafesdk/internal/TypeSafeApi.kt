@@ -14,7 +14,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
-import io.ktor.http.contentType
+import io.ktor.http.content.OutgoingContent
+import io.ktor.http.content.TextContent
 import io.ktor.http.takeFrom
 import io.ktor.util.toMap
 import kotlinx.coroutines.delay
@@ -33,6 +34,7 @@ import net.bontal.typesafesdk.BoxQuestion
 import net.bontal.typesafesdk.ConfigModifier
 import net.bontal.typesafesdk.Headers
 import net.bontal.typesafesdk.HttpResponseFor
+import net.bontal.typesafesdk.ImageTransport
 import net.bontal.typesafesdk.InternalServerException
 import net.bontal.typesafesdk.ModelCard
 import net.bontal.typesafesdk.NotFoundException
@@ -100,12 +102,22 @@ internal class TypeSafeApi private constructor(
         request: SystemOneRequest,
         options: RequestOptions,
     ): HttpResponseFor<SystemOneResult> {
-        val body = request.toJson(config.defaultModel, config.maxRequestBytes)
-        if ("questions" !in request.additionalBodyProperties && request.questions.values.any { it is BoxQuestion }) {
-            require(!(body["assets"] as? JsonObject).isNullOrEmpty()) { "Box questions require an image asset" }
+        val maxBytes = config.maxRequestBytes
+        val upload = request.images.isNotEmpty() && when (options.imageTransport) {
+            ImageTransport.AUTO -> config.usesTypeSafeEndpoint
+            ImageTransport.JSON -> false
+            ImageTransport.MULTIPART -> true
         }
-        val payload = body.toString()
-        val hasImages = !(body["assets"] as? JsonObject).isNullOrEmpty()
+        val body = request.toJson(config.defaultModel, maxBytes, inlineImages = !upload)
+        val hasImages = upload || !(body["assets"] as? JsonObject).isNullOrEmpty()
+        if ("questions" !in request.additionalBodyProperties && request.questions.values.any { it is BoxQuestion }) {
+            require(hasImages) { "Box questions require an image asset" }
+        }
+        val payload = if (upload) {
+            body.multipartImages(request.images, maxBytes)
+        } else {
+            body.toRequestBody(options.imageTransport, maxBytes)
+        }
         return send(HttpMethod.Post, "/v1/systemone", payload, options, hasImages) { json, headers ->
             json.toSystemOneResult(headers[REQUEST_ID_HEADER]) { name, type ->
                 log.warn {
@@ -122,7 +134,7 @@ internal class TypeSafeApi private constructor(
     private suspend fun <T> send(
         method: HttpMethod,
         path: String,
-        payload: String?,
+        payload: OutgoingContent?,
         options: RequestOptions,
         hasImages: Boolean = false,
         parse: (JsonElement, Headers) -> T,
@@ -179,12 +191,16 @@ internal class TypeSafeApi private constructor(
                 applyHeaders(call.options, retryCount)
                 if (call.hasImages) applyImageOptions(call.options)
                 if (call.payload != null) {
-                    contentType(ContentType.Application.Json)
                     setBody(call.payload)
                 }
                 log.debug {
                     val requestHeaders = redactHeaders(headers.entries())
-                    "Request ${call.endpoint} headers=$requestHeaders body=${logBody(call.payload.orEmpty())}"
+                    val body = when (val payload = call.payload) {
+                        null -> ""
+                        is TextContent -> logBody(payload.text)
+                        else -> "<multipart body omitted>"
+                    }
+                    "Request ${call.endpoint} headers=$requestHeaders body=$body"
                 }
             }
             Triple(response.status.value, Headers.of(response.headers.toMap()), response.bodyAsText())
@@ -270,6 +286,7 @@ internal class TypeSafeApi private constructor(
             options.longContext?.let { attributes.put(LONG_CONTEXT, it) }
         }
         for ((name, value) in options.headers) headers[name] = value
+        headers.remove(HttpHeaders.ContentType)
         fun default(name: String, value: String) {
             if (!headers.contains(name)) headers[name] = value
         }
@@ -284,7 +301,7 @@ internal class TypeSafeApi private constructor(
     private class Call(
         val method: HttpMethod,
         val url: String,
-        val payload: String?,
+        val payload: OutgoingContent?,
         val options: RequestOptions,
         val hasImages: Boolean,
         val retry: RetryStrategy,

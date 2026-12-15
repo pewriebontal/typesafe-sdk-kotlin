@@ -46,7 +46,10 @@ class BoxTest {
         val result = TypeSafeClientAsync {
             apiKey("test-key")
             engine(engine)
-        }.use { it.withRawResponse().systemOne(request, RequestOptions { putHeader(imageHeader, "true") }) }
+        }.use {
+            val options = RequestOptions { images(true) }
+            it.withRawResponse().systemOne(request, options)
+        }
         val sent = engine.requestHistory.single()
         assertEquals("true", sent.headers[imageHeader])
         val json = Json.parseToJsonElement(sent.body.toByteArray().decodeToString()).jsonObject

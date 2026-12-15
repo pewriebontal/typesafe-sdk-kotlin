@@ -261,6 +261,15 @@ public final class net/bontal/typesafesdk/ImageReference {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class net/bontal/typesafesdk/ImageTransport : java/lang/Enum {
+	public static final field AUTO Lnet/bontal/typesafesdk/ImageTransport;
+	public static final field JSON Lnet/bontal/typesafesdk/ImageTransport;
+	public static final field MULTIPART Lnet/bontal/typesafesdk/ImageTransport;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnet/bontal/typesafesdk/ImageTransport;
+	public static fun values ()[Lnet/bontal/typesafesdk/ImageTransport;
+}
+
 public final class net/bontal/typesafesdk/InternalServerException : net/bontal/typesafesdk/ApiException {
 }
 
@@ -403,10 +412,11 @@ public final class net/bontal/typesafesdk/RawQuestion : net/bontal/typesafesdk/Q
 public final class net/bontal/typesafesdk/RequestOptions {
 	public static final field Companion Lnet/bontal/typesafesdk/RequestOptions$Companion;
 	public static final field NONE Lnet/bontal/typesafesdk/RequestOptions;
-	public synthetic fun <init> (Lkotlin/time/Duration;Lnet/bontal/typesafesdk/RetryStrategy;Ljava/util/Map;Ljava/lang/Boolean;Ljava/lang/Boolean;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lkotlin/time/Duration;Lnet/bontal/typesafesdk/RetryStrategy;Ljava/util/Map;Ljava/lang/Boolean;Ljava/lang/Boolean;Lnet/bontal/typesafesdk/ImageTransport;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public static final fun builder ()Lnet/bontal/typesafesdk/RequestOptions$Builder;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getImageTransport ()Lnet/bontal/typesafesdk/ImageTransport;
 	public final fun getImages ()Ljava/lang/Boolean;
 	public final fun getLongContext ()Ljava/lang/Boolean;
 	public final fun getRetry ()Lnet/bontal/typesafesdk/RetryStrategy;
@@ -420,6 +430,7 @@ public final class net/bontal/typesafesdk/RequestOptions {
 public final class net/bontal/typesafesdk/RequestOptions$Builder {
 	public final fun build ()Lnet/bontal/typesafesdk/RequestOptions;
 	public final fun headers (Ljava/util/Map;)Lnet/bontal/typesafesdk/RequestOptions$Builder;
+	public final fun imageTransport (Lnet/bontal/typesafesdk/ImageTransport;)Lnet/bontal/typesafesdk/RequestOptions$Builder;
 	public final fun images (Z)Lnet/bontal/typesafesdk/RequestOptions$Builder;
 	public final fun longContext (Z)Lnet/bontal/typesafesdk/RequestOptions$Builder;
 	public final fun putHeader (Ljava/lang/String;Ljava/lang/String;)Lnet/bontal/typesafesdk/RequestOptions$Builder;
