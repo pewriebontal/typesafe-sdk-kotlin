@@ -457,6 +457,25 @@ class TypeSafeClientTest {
     }
 
     @Test
+    fun errorTextFollowsTheOfficialPriorityAndKeepsValidationLocations() = runTest {
+        val cases = listOf(
+            """{"error":"quota exhausted","message":"second","detail":"third"}""" to "quota exhausted",
+            """{"error":{"message":"first"},"message":"second","detail":"third"}""" to "first",
+            """{"error":7,"message":"second","detail":"third"}""" to "second",
+            """{"detail":"third"}""" to "third",
+            """{"detail":[{"loc":["header","x-api-version"],"msg":"invalid"}]}""" to "header.x-api-version: invalid",
+            """{"detail":[{"loc":["body","questions","body","instructions"],"msg":"invalid"}]}""" to
+                "questions.body.instructions: invalid",
+        )
+        for ((body, detail) in cases) {
+            val error = assertFailsWith<UnprocessableEntityException> {
+                client(errorEngine(422, body)).use { it.systemOne(request()) }
+            }
+            assertTrue(error.message!!.endsWith(": $detail"), error.message)
+        }
+    }
+
+    @Test
     fun endpointOmitsCredentialsQueryAndFragment() = runTest {
         val error = assertFailsWith<NotFoundException> {
             client(errorEngine(404, "")) {

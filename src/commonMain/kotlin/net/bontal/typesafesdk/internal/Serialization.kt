@@ -287,12 +287,16 @@ internal fun errorDetail(body: String): String? {
     val rawText = body.trim().take(MAX_DETAIL_LENGTH).ifEmpty { null }
     val json = runCatching { DefaultJson.parseToJsonElement(body) }.getOrNull() ?: return rawText
     val root = json as? JsonObject ?: return (json as? JsonPrimitive)?.textOrNull() ?: rawText
-    val detail = when (val detail = root["detail"]) {
-        is JsonArray -> validationDetail(detail)
-        is JsonObject -> detail.message()
-        is JsonPrimitive -> detail.textOrNull()
-        null -> null
-    } ?: root.message() ?: (root["error"] as? JsonObject)?.message()
+    val error = root["error"]
+    val detail = (error as? JsonPrimitive)?.takeIf { it.isString }?.textOrNull()
+        ?: (error as? JsonObject)?.message()
+        ?: root.message()
+        ?: when (val detail = root["detail"]) {
+            is JsonArray -> validationDetail(detail)
+            is JsonObject -> detail.message()
+            is JsonPrimitive -> detail.textOrNull()
+            null -> null
+        }
     return detail?.let(::issuesDetail) ?: detail
 }
 
@@ -313,7 +317,8 @@ private fun issuesDetail(message: String): String? {
 private fun validationDetail(errors: JsonArray): String? = errors.mapNotNull { error ->
     val item = error as? JsonObject ?: return@mapNotNull null
     val message = (item["msg"] as? JsonPrimitive)?.content ?: return@mapNotNull null
-    val field = (item["loc"] as? JsonArray)?.drop(1)?.joinToString(".") { (it as? JsonPrimitive)?.content.orEmpty() }
+    val location = (item["loc"] as? JsonArray)?.map { (it as? JsonPrimitive)?.content.orEmpty() }
+    val field = location?.drop(if (location.firstOrNull() == "body") 1 else 0)?.joinToString(".")
     if (field.isNullOrEmpty()) message else "$field: $message"
 }.joinToString("; ").ifEmpty { null }
 
