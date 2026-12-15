@@ -34,6 +34,7 @@ import net.bontal.typesafesdk.HttpResponseFor
 import net.bontal.typesafesdk.InternalServerException
 import net.bontal.typesafesdk.ModelCard
 import net.bontal.typesafesdk.NotFoundException
+import net.bontal.typesafesdk.PayloadTooLargeException
 import net.bontal.typesafesdk.PermissionDeniedException
 import net.bontal.typesafesdk.RateLimitException
 import net.bontal.typesafesdk.RequestOptions
@@ -48,6 +49,7 @@ import net.bontal.typesafesdk.TypeSafeConfig
 import net.bontal.typesafesdk.TypeSafeException
 import net.bontal.typesafesdk.UnexpectedStatusCodeException
 import net.bontal.typesafesdk.UnprocessableEntityException
+import net.bontal.typesafesdk.UnsupportedMediaTypeException
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.coroutines.cancellation.CancellationException
@@ -352,6 +354,8 @@ internal fun apiException(status: Int, body: String?, headers: Headers, endpoint
         401 -> AuthenticationException(message, body, headers, endpoint)
         403 -> PermissionDeniedException(message, body, headers, endpoint)
         404 -> NotFoundException(message, body, headers, endpoint)
+        413 -> PayloadTooLargeException(message, body, headers, endpoint)
+        415 -> UnsupportedMediaTypeException(message, body, headers, endpoint)
         422 -> UnprocessableEntityException(message, body, headers, endpoint)
         429 -> RateLimitException(message, body, headers, endpoint)
         in 500..599 -> InternalServerException(status, message, body, headers, endpoint)

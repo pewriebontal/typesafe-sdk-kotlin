@@ -259,6 +259,9 @@ public final class net/bontal/typesafesdk/NoulQuestion$Companion {
 	public final fun builder ()Lnet/bontal/typesafesdk/NoulQuestion$Builder;
 }
 
+public final class net/bontal/typesafesdk/PayloadTooLargeException : net/bontal/typesafesdk/UnexpectedStatusCodeException {
+}
+
 public final class net/bontal/typesafesdk/PermissionDeniedException : net/bontal/typesafesdk/ApiException {
 }
 
@@ -672,9 +675,12 @@ public abstract interface class net/bontal/typesafesdk/TypeSafeLogger {
 	public abstract fun log (Lnet/bontal/typesafesdk/LogLevel;Ljava/lang/String;)V
 }
 
-public final class net/bontal/typesafesdk/UnexpectedStatusCodeException : net/bontal/typesafesdk/ApiException {
+public class net/bontal/typesafesdk/UnexpectedStatusCodeException : net/bontal/typesafesdk/ApiException {
 }
 
 public final class net/bontal/typesafesdk/UnprocessableEntityException : net/bontal/typesafesdk/ApiException {
+}
+
+public final class net/bontal/typesafesdk/UnsupportedMediaTypeException : net/bontal/typesafesdk/UnexpectedStatusCodeException {
 }
 

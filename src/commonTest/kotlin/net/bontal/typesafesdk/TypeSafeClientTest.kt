@@ -229,6 +229,30 @@ class TypeSafeClientTest {
     }
 
     @Test
+    fun payloadErrorsRetainResponseDetailsAndAreNotRetriedByDefault() = runTest {
+        for (status in listOf(413, 415)) {
+            val body = """{"detail":"payload rejected"}"""
+            val engine = MockEngine {
+                respond(body, HttpStatusCode.fromValue(status), headersOf("x-typesafe-request-id", "req_$status"))
+            }
+            val error = assertFailsWith<UnexpectedStatusCodeException> {
+                retryingClient(engine).use { it.systemOne(request()) }
+            }
+            if (status == 413) {
+                assertIs<PayloadTooLargeException>(error)
+            } else {
+                assertIs<UnsupportedMediaTypeException>(error)
+            }
+            assertEquals(status, error.statusCode)
+            assertEquals(body, error.body)
+            assertEquals("req_$status", error.requestId)
+            assertEquals("POST https://api.typesafe.ai/v1/systemone", error.endpoint)
+            assertTrue(error.message!!.contains("payload rejected"))
+            assertEquals(1, engine.requestHistory.size)
+        }
+    }
+
+    @Test
     fun errorMessagesIncludeStatusEndpointDetailAndRequestId() = runTest {
         val engine = MockEngine {
             respond(

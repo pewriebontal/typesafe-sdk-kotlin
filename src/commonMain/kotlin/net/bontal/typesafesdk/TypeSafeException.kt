@@ -68,13 +68,27 @@ public class InternalServerException internal constructor(
     endpoint: String?,
 ) : ApiException(statusCode, message, body, headers, endpoint)
 
-public class UnexpectedStatusCodeException internal constructor(
+public open class UnexpectedStatusCodeException internal constructor(
     statusCode: Int,
     message: String,
     body: String?,
     headers: Headers,
     endpoint: String?,
 ) : ApiException(statusCode, message, body, headers, endpoint)
+
+public class PayloadTooLargeException internal constructor(
+    message: String,
+    body: String?,
+    headers: Headers,
+    endpoint: String?,
+) : UnexpectedStatusCodeException(413, message, body, headers, endpoint)
+
+public class UnsupportedMediaTypeException internal constructor(
+    message: String,
+    body: String?,
+    headers: Headers,
+    endpoint: String?,
+) : UnexpectedStatusCodeException(415, message, body, headers, endpoint)
 
 public class ApiResponseValidationException internal constructor(
     statusCode: Int,
