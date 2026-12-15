@@ -48,15 +48,19 @@ import net.bontal.typesafesdk.TypeSafeConfig
 import net.bontal.typesafesdk.TypeSafeException
 import net.bontal.typesafesdk.UnexpectedStatusCodeException
 import net.bontal.typesafesdk.UnprocessableEntityException
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
+@OptIn(ExperimentalAtomicApi::class)
 internal class TypeSafeApi private constructor(
     internal val config: TypeSafeConfig,
     private val client: HttpClient,
     private val ownsClient: Boolean,
+    private val closed: AtomicBoolean = AtomicBoolean(false),
 ) : TypeSafeClientAsync {
 
     constructor(config: TypeSafeConfig) : this(config, createHttpClient(config), ownsClient = true)
@@ -77,11 +81,15 @@ internal class TypeSafeApi private constructor(
         modifier.modify(builder)
         val updated = builder.build()
         val sharesTransport = updated.engine === config.engine && updated.httpClientConfig === config.httpClientConfig
-        return if (sharesTransport) TypeSafeApi(updated, client, ownsClient = false) else TypeSafeApi(updated)
+        return if (sharesTransport) {
+            TypeSafeApi(updated, client, ownsClient = false, closed = closed)
+        } else {
+            TypeSafeApi(updated)
+        }
     }
 
     override fun close() {
-        if (ownsClient) client.close()
+        if (ownsClient && closed.compareAndSet(expectedValue = false, newValue = true)) client.close()
     }
 
     internal suspend fun rawSystemOne(
@@ -109,7 +117,6 @@ internal class TypeSafeApi private constructor(
         options: RequestOptions,
         parse: (JsonElement, Headers) -> T,
     ): HttpResponseFor<T> {
-        check(client.isActive) { CLOSED_MESSAGE }
         val call = Call(
             method,
             config.baseUrl + path,
@@ -121,6 +128,7 @@ internal class TypeSafeApi private constructor(
         val started = TimeSource.Monotonic.markNow()
         var retryCount = 0
         while (true) {
+            check(!closed.load() && client.isActive) { CLOSED_MESSAGE }
             val remaining = call.retry.totalTimeout?.minus(started.elapsedNow())
             val attemptTimeout =
                 remaining?.let { minOf(call.timeout, it.coerceAtLeast(1.milliseconds)) } ?: call.timeout
@@ -171,7 +179,7 @@ internal class TypeSafeApi private constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (!client.isActive) throw IllegalStateException(CLOSED_MESSAGE, e)
+            if (closed.load() || !client.isActive) throw IllegalStateException(CLOSED_MESSAGE, e)
             val timedOut = e.isTimeout()
             val failure = if (timedOut) {
                 ApiTimeoutException(timeout, e)
