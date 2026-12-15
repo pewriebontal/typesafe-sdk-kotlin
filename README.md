@@ -368,7 +368,10 @@ By default the client follows the retry policy in the TypeSafe documentation:
 
 Each setting can be changed with `RetryStrategy.builder()`. `RetryStrategy.NONE` disables retries
 and the budget, so only the per-attempt `timeout` applies.
-Retried requests carry an `X-TypeSafe-Retry-Count` header.
+Retried requests carry an `X-TypeSafe-Retry-Count` header. The SDK sets that header,
+`X-TypeSafe-SDK` and `X-TypeSafe-Runtime` itself and replaces any value you supply. At the
+default endpoint it also sends the configured API key in `Authorization`. Other base URLs
+accept an `Authorization` header from your options.
 
 ### Logging
 

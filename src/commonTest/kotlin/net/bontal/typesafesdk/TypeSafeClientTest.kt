@@ -25,6 +25,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.microseconds
@@ -887,6 +888,56 @@ class TypeSafeClientTest {
         client(engine) { putHeader("user-agent", "gateway/1.0") }.use { it.models() }
         assertEquals(listOf("gateway/1.0"), request.headers.getAll(HttpHeaders.UserAgent))
         assertEquals(listOf("Bearer test-key"), request.headers.getAll(HttpHeaders.Authorization))
+    }
+
+    @Test
+    fun sdkManagedHeadersCannotBeOverridden() = runTest {
+        val requests = mutableListOf<HttpRequestData>()
+        val engine = MockEngine {
+            requests += it
+            if (requests.size == 1) respond("busy", HttpStatusCode.ServiceUnavailable) else ok(MODELS_RESPONSE)
+        }
+        val options = RequestOptions {
+            putHeader("authorization", "Bearer other-key")
+            putHeader("x-typesafe-sdk", "custom/1.0")
+            putHeader("X-TypeSafe-Runtime", "custom")
+        }
+        for (url in listOf(TypeSafeConfig.DEFAULT_BASE_URL, "https://API.TypeSafe.ai:443/")) {
+            requests.clear()
+            retryingClient(engine).withOptions { config ->
+                config.baseUrl(url).putHeader("x-typesafe-retry-count", "99").httpClientConfig {
+                    it.install(DefaultRequest) {
+                        headers.append(HttpHeaders.Authorization, "Bearer default-key")
+                        headers.append("X-TypeSafe-SDK", "default/1.0")
+                        headers.append("X-TypeSafe-Runtime", "default")
+                        headers.append("X-TypeSafe-Retry-Count", "99")
+                    }
+                }
+            }.use { it.models(options) }
+            assertManagedHeaders(requests)
+        }
+    }
+
+    private fun assertManagedHeaders(requests: List<HttpRequestData>) {
+        assertEquals(listOf(null, listOf("1")), requests.map { it.headers.getAll("X-TypeSafe-Retry-Count") })
+        for (request in requests) {
+            assertEquals(listOf("Bearer test-key"), request.headers.getAll(HttpHeaders.Authorization))
+            assertEquals(listOf("typesafe-sdk-kotlin/$VERSION"), request.headers.getAll("X-TypeSafe-SDK"))
+            assertNotEquals("custom", request.headers["X-TypeSafe-Runtime"])
+        }
+    }
+
+    @Test
+    fun customEndpointsAcceptTheirOwnAuthorization() = runTest {
+        lateinit var request: HttpRequestData
+        val engine = MockEngine {
+            request = it
+            ok(MODELS_RESPONSE)
+        }
+        client(engine) { baseUrl("https://gateway.invalid") }.use {
+            it.models(RequestOptions { putHeader("Authorization", "Bearer gateway-key") })
+        }
+        assertEquals(listOf("Bearer gateway-key"), request.headers.getAll(HttpHeaders.Authorization))
     }
 
     @Test

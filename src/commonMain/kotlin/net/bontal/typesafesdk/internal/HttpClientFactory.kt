@@ -23,7 +23,7 @@ internal fun createHttpClient(config: TypeSafeConfig): HttpClient {
     val client = when (val engine = config.engine) {
         null -> HttpClient(configuration)
         else -> HttpClient(engine, configuration)
-    }
+    }.also { it.installManagedHeaders() }
     client.sendPipeline.intercept(HttpSendPipeline.Before) {
         when (context.attributes.getOrNull(LONG_CONTEXT)) {
             true -> context.headers[LONG_CONTEXT_HEADER] = "true"
